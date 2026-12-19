@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | vorbis</title>
+  <meta name="description" content="Ruby FFI bindings for libvorbis and libvorbisenc. Provides Vorbis audio codec encoding functionality.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">vorbis</a>
+    <a href="https://github.com/ydah/vorbis-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a href="#api-reference">API Reference</a>
+<a class="sub" href="#api-reference-1">Vorbis::Encoder</a>
+<a class="sub" href="#api-reference-2">Vorbis::Info</a>
+<a class="sub" href="#api-reference-3">Vorbis::Comment</a>
+<a class="sub" href="#api-reference-4">Vorbis::DspState</a>
+<a class="sub" href="#api-reference-5">Vorbis::Block</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/vorbis-ruby#readme">vorbis README on main</a>. Check the <a href="https://rubygems.org/gems/vorbis">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-ruby">require &quot;vorbis&quot;
+
+File.open(&quot;output.ogg&quot;, &quot;wb&quot;) do |f|
+  encoder = Vorbis::Encoder.new(
+    channels: 2,
+    rate: 44100,
+    quality: 0.4,
+    comments: { &quot;ARTIST&quot; =&gt; &quot;Test&quot;, &quot;TITLE&quot; =&gt; &quot;Hello&quot; }
+  )
+
+  encoder.write_headers { |data| f.write(data) }
+
+  # PCM data as per-channel float arrays (-1.0 to 1.0)
+  samples = [Array.new(1024, 0.0), Array.new(1024, 0.0)]
+  encoder.encode(samples) { |data| f.write(data) }
+
+  encoder.finish { |data| f.write(data) }
+  encoder.close
+end
+</code></pre>
+<h2 id="api-reference">API Reference</h2>
+<h3 id="api-reference-1"><code>Vorbis::Encoder</code></h3>
+<p>High-level encoder that manages all Vorbis resources internally.</p>
+<ul>
+<li><code>initialize(channels:, rate:, quality: 0.4, comments: {})</code> — Create encoder with VBR quality (-0.1 to 1.0)</li>
+<li><code>write_headers { |data| }</code> — Yield OGG header pages</li>
+<li><code>encode(samples) { |data| }</code> — Encode PCM samples (array of per-channel float arrays) and yield OGG pages</li>
+<li><code>finish { |data| }</code> — Signal end-of-stream and yield remaining OGG pages</li>
+<li><code>close</code> — Release all resources</li>
+</ul>
+<h3 id="api-reference-2"><code>Vorbis::Info</code></h3>
+<p>Low-level wrapper for <code>vorbis_info</code>.</p>
+<ul>
+<li><code>encode_init_vbr(channels:, rate:, quality:)</code> — Set up VBR encoding</li>
+<li><code>encode_init(channels:, rate:, nominal_bitrate:, max_bitrate: -1, min_bitrate: -1)</code> — Set up CBR/ABR encoding</li>
+<li><code>channels</code>, <code>rate</code>, <code>bitrate_nominal</code> — Accessors</li>
+<li><code>clear</code> — Release resources</li>
+</ul>
+<h3 id="api-reference-3"><code>Vorbis::Comment</code></h3>
+<p>Low-level wrapper for <code>vorbis_comment</code>.</p>
+<ul>
+<li><code>add_tag(tag, value)</code> — Add a comment tag</li>
+<li><code>query(tag, index = 0)</code> — Query a tag value</li>
+<li><code>query_count(tag)</code> — Count tags with a given name</li>
+<li><code>vendor</code> — Get the vendor string</li>
+<li><code>clear</code> — Release resources</li>
+</ul>
+<h3 id="api-reference-4"><code>Vorbis::DspState</code></h3>
+<p>Low-level wrapper for <code>vorbis_dsp_state</code>.</p>
+<ul>
+<li><code>headerout(comment)</code> — Generate 3 header packets</li>
+<li><code>analysis_buffer(samples)</code> — Get per-channel write buffers</li>
+<li><code>wrote(samples)</code> — Notify samples written (0 for EOS)</li>
+<li><code>clear</code> — Release resources</li>
+</ul>
+<h3 id="api-reference-5"><code>Vorbis::Block</code></h3>
+<p>Low-level wrapper for <code>vorbis_block</code>.</p>
+<ul>
+<li><code>blockout</code> — Extract a block from DSP state</li>
+<li><code>analysis_and_addblock</code> — Analyze block and add to bitrate management</li>
+<li><code>flush_packet</code> — Flush a packet from bitrate management</li>
+<li><code>clear</code> — Release resources</li>
+</ul>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/vorbis">RubyGems</a>
+  <a href="https://github.com/ydah/vorbis-ruby#readme">README</a>
+  <a href="https://github.com/ydah/vorbis-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
